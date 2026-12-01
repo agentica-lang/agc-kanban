@@ -38,7 +38,7 @@ end
 private
 
 def request_once(client: Client, method: String, path: String, body: String) -> Result[HTTP.Response]
-  conn = try HTTP.start(client.url, HTTP.ClientOptions(timeout_ms: 5000))
+  conn = try HTTP.start(client.url, HTTP.ClientOptions(timeout_ms: 5000, read_timeout_ms: 5000))
   answered = whole(conn, method, path, body.bytes, headers(client, method, body))
   HTTP.finish(conn)
   answered
