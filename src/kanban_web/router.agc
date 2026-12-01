@@ -16,8 +16,7 @@ import Pages from "controllers/pages"
 import Routes from "routes"
 
 def install(app: Bond.App, pool: Optional[Database.Pool], lease_minutes: Int, cable: Cable.Cable) -> Bond.App
-  (
-    app
+  app
     |> Bond.get(Routes.ROOT, &Pages.root)
     |> Bond.get(Routes.LOGIN, ->(conn) { Pages.login_form(conn, pool) })
     |> Bond.post(Routes.LOGIN, ->(conn) { Pages.login(conn, pool) })
@@ -58,5 +57,4 @@ def install(app: Bond.App, pool: Optional[Database.Pool], lease_minutes: Int, ca
     |> Bond.patch(Routes.MILESTONE, ->(conn) { Milestones.update(conn, pool) })
     |> Bond.delete(Routes.MILESTONE, ->(conn) { Milestones.remove(conn, pool) })
     |> Bond.get(Routes.BOARD_EVENTS, ->(conn) { Events.index(conn, pool) })
-  )
 end

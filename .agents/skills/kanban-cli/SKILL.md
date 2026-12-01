@@ -11,7 +11,7 @@ id, `whoami` checks health and auth, and `prime` calls nothing.
 
 ## Install
 
-Requires Agentica 0.35.0 or newer (the wrapper needs 0.35: a closed standard output ends
+Requires Agentica 0.40.0 or newer (a closed standard output ends
 the program with status 141) and a running server.
 
 ```sh

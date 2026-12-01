@@ -4,7 +4,9 @@ name = "kanban"
 blank_line_after_end = true
 
 [dependencies]
-bond = { git = "https://github.com/agentica-lang/bond", tag = "0.14.0" }
-db = { git = "https://github.com/agentica-lang/agentica-db", tag = "0.12.0", subdir = "src/db" }
-channels = { git = "https://github.com/agentica-lang/packages", tag = "bond-channels-0.6.2", subdir = "bond-channels" }
-prop = { git = "https://github.com/agentica-lang/packages", tag = "prop-0.4.2", subdir = "prop" }
+bond = { git = "https://github.com/agentica-lang/bond", tag = "0.16.0" }
+db = { git = "https://github.com/agentica-lang/agentica-db", tag = "0.13.0" }
+channels = { git = "https://github.com/agentica-lang/packages", tag = "bond-channels-0.7.0", subdir = "bond-channels" }
+prop = { git = "https://github.com/agentica-lang/packages", tag = "prop-0.5.0", subdir = "prop" }
+# db 0.13.0 pins pool-0.1.3, which 0.40 does not find (its modules are beside src/); pool-0.2.0 has the same API in src/.
+pool = { git = "https://github.com/agentica-lang/packages", tag = "pool-0.2.0", subdir = "pool", override = true }
