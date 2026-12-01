@@ -3,38 +3,38 @@ version = 1
 [[package]]
 name = "bond"
 git = "https://github.com/agentica-lang/bond"
-tag = "0.14.0"
-commit = "08974ae41006b637508a3eb4e8d9c18b07ddb1b6"
-hash = "sha256:dd0a9ca28ea25709788c97fce3b110089cc3f7a2c7461d93225344d0cdd04861"
+tag = "0.16.0"
+commit = "f82a3ab035cc16612161e88120b45bd0eae05fa7"
+hash = "sha256:e0410ea695009e06ee5af0f58f4db5515cc51e84f10d1eaccd8fb64d4a5a3ecf"
 
 [[package]]
 name = "channels"
 git = "https://github.com/agentica-lang/packages"
 subdir = "bond-channels"
-tag = "bond-channels-0.6.2"
-commit = "1f83509c0697e4c63d4b7790b51bed56fbfa7f7a"
-hash = "sha256:45ecab629b8817a358ccdff369a8fb76687023bc36a8224b9f3edd35f2a67b42"
+tag = "bond-channels-0.7.0"
+commit = "7964476ffa2f504494240686158caa35a007a6d0"
+hash = "sha256:a972a746d950348c91f9d625b9727edaf147a5d2d74ce1484a7178aa2ddda9b9"
 
 [[package]]
 name = "db"
 git = "https://github.com/agentica-lang/agentica-db"
-subdir = "src/db"
-tag = "0.12.0"
-commit = "3ff9441e7403372895065abb757785d79e3b94f4"
-hash = "sha256:8f14087a70a7623a7b630e4dcdf3e33ddf6f3a57adef832c5e85bc2a08cae336"
+tag = "0.13.0"
+commit = "9d8febbf171e6b4a9e11dda46d462d63fcd75285"
+hash = "sha256:e22f4b7be3bef79c9875ca10b157e6e31dbce390ac7440f54a39a1db24755d9b"
 
 [[package]]
 name = "pool"
 git = "https://github.com/agentica-lang/packages"
 subdir = "pool"
-tag = "pool-0.1.3"
-commit = "6af323a4646d79c3dd5dff0459e042a6ef7e14ec"
-hash = "sha256:fcdfab562a80d352e8cc90e1bea3d4e4aa27ff365db8c939b1c90422c1b62aad"
+tag = "pool-0.2.0"
+commit = "1fb39f12b36d37cba1291404163113f37f66ee09"
+hash = "sha256:8bf56df7b7757c7084ae6a3deed4af1e0ba766c6cf748be287298a0ce09b62d3"
+override = true
 
 [[package]]
 name = "prop"
 git = "https://github.com/agentica-lang/packages"
 subdir = "prop"
-tag = "prop-0.4.2"
-commit = "6e90cee2207bce255455b14e025379d95a99a599"
-hash = "sha256:a5f4a0f1aefb90b51c750c015ccad6baaf1c273131db45d1b5d409ccd64f06b4"
+tag = "prop-0.5.0"
+commit = "0b82ea8a8c11cd97dbc7f36793e592302f8d2370"
+hash = "sha256:33ad28d526ea6415a5f51237d45f9a14881792684fcec046185eebf233374f10"

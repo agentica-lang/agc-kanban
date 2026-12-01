@@ -31,15 +31,13 @@ def build(
     same_site: "Lax",
   )
 
-  app = (
-    Bond.app()
+  app = Bond.app()
     |> Bond.csrf()
     |> Bond.sessions(options)
     |> Bond.before(->(conn) { Auth.authorize(conn, key, pool) })
     |> Bond.after(->(conn) { wake(cable, conn) })
     |> Bond.static(Routes.ASSETS, assets_dir, ASSET_MAX_BYTES, 0, true)
     |> Router.install(pool, lease_minutes, cable)
-  )
 
   Cable.mount(app, cable)
 end

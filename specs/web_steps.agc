@@ -6,6 +6,7 @@ import BDD from "std/bdd"
 import Db from "pkg/db/db"
 import Sqlite from "pkg/db/sqlite"
 import HTTP from "std/http"
+import Exchange from "exchange"
 import Regex from "std/regex"
 import URI from "std/uri"
 import AssetNames from "../src/kanban_web/asset_names"
@@ -76,9 +77,7 @@ end
 
 # One request with no redirect followed, and its status, body and headers kept for the checks.
 def fetch(ctx: BDD.Context, method: String, path: String, body: String, headers: List[HTTP.Header]) -> BDD.Context
-  client = HTTP.client().unwrap!
-  response = HTTP.request(client, method, "http://127.0.0.1:#{port_of(ctx)}#{path}", body.bytes, headers).unwrap!
-  HTTP.close_client(client)
+  response = Exchange.call(method, "http://127.0.0.1:#{port_of(ctx)}#{path}", body.bytes, headers).unwrap!
   names = response.headers.map do |field| field.name end
   values = response.headers.map do |field| field.value end
   kept = BDD.set(ctx, "status", JSON.from(response.status))
@@ -182,11 +181,8 @@ end
 def sign_in_form(name: String) -> String = URI.encode_www_form(pairs(["username", "password"], [name, "Wrong-pass1!"]))
 
 def race_post(port: Int, path: String, body: String) -> Result[Reply]
-  client = try HTTP.client()
   headers = [HTTP.Header(name: "Content-Type", value: "application/x-www-form-urlencoded")]
-  response = HTTP.request(client, "POST", "http://127.0.0.1:#{port}#{path}", body.bytes, headers)
-  HTTP.close_client(client)
-  reply = try response
+  reply = try Exchange.call("POST", "http://127.0.0.1:#{port}#{path}", body.bytes, headers)
   cookies = reply.headers.select { |field| field.name == "set-cookie" }
   retry = reply.headers.any? { |field| field.name == "retry-after" }
   ok(Reply(status: reply.status, cookies: cookies.size, retry: retry))

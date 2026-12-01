@@ -2,6 +2,7 @@ import BDD from "std/bdd"
 import Db from "pkg/db/db"
 import Sqlite from "pkg/db/sqlite"
 import HTTP from "std/http"
+import Exchange from "exchange"
 import URI from "std/uri"
 import DriftSteps from "drift_steps"
 import WebSteps from "web_steps"
@@ -151,16 +152,13 @@ end
 
 def request(ctx: BDD.Context, args: List[String]) -> BDD.Context
   port = JSON.int(BDD.get(ctx, "port").unwrap!).unwrap!
-  client = HTTP.client().unwrap!
-  response = HTTP.request(
-    client,
+  response = Exchange.call(
     "GET",
     "http://127.0.0.1:#{port}#{args[0]}",
     "".bytes,
     [HTTP.Header(name: "apikey", value: args[1])],
   ).unwrap!
 
-  HTTP.close_client(client)
   BDD.set(ctx, "status", JSON.from(response.status))
 end
 
@@ -282,9 +280,7 @@ end
 def post_board(ctx: BDD.Context, args: List[String]) -> BDD.Context
   port = JSON.int(BDD.get(ctx, "port").unwrap!).unwrap!
   body = JSON.encode(JSON.from({"name": args[0], "slug": args[1]}))
-  client = HTTP.client().unwrap!
-  response = HTTP.request(
-    client,
+  response = Exchange.call(
     "POST",
     "http://127.0.0.1:#{port}/api/boards",
     body.bytes,
@@ -295,23 +291,19 @@ def post_board(ctx: BDD.Context, args: List[String]) -> BDD.Context
     ],
   ).unwrap!
 
-  HTTP.close_client(client)
   stored = BDD.set(ctx, "status", JSON.from(response.status))
   BDD.set(stored, "body", JSON.from(HTTP.text(response.body, response.headers).unwrap!))
 end
 
 def list_boards(ctx: BDD.Context, _args: List[String]) -> BDD.Context
   port = JSON.int(BDD.get(ctx, "port").unwrap!).unwrap!
-  client = HTTP.client().unwrap!
-  response = HTTP.request(
-    client,
+  response = Exchange.call(
     "GET",
     "http://127.0.0.1:#{port}/api/boards",
     "".bytes,
     [HTTP.Header(name: "apikey", value: "01234567890123456789012345678901")],
   ).unwrap!
 
-  HTTP.close_client(client)
   stored = BDD.set(ctx, "status", JSON.from(response.status))
   BDD.set(stored, "body", JSON.from(HTTP.text(response.body, response.headers).unwrap!))
 end
@@ -333,16 +325,13 @@ end
 
 def board_events_query(ctx: BDD.Context, args: List[String]) -> BDD.Context
   port = JSON.int(BDD.get(ctx, "port").unwrap!).unwrap!
-  client = HTTP.client().unwrap!
-  response = HTTP.request(
-    client,
+  response = Exchange.call(
     "GET",
     "http://127.0.0.1:#{port}/api/boards/#{args[0]}/events?#{args[1]}",
     "".bytes,
     [HTTP.Header(name: "apikey", value: "01234567890123456789012345678901")],
   ).unwrap!
 
-  HTTP.close_client(client)
   stored = BDD.set(ctx, "status", JSON.from(response.status))
   BDD.set(stored, "body", JSON.from(HTTP.text(response.body, response.headers).unwrap!))
 end
@@ -350,9 +339,7 @@ end
 def add_column(ctx: BDD.Context, args: List[String]) -> BDD.Context
   port = JSON.int(BDD.get(ctx, "port").unwrap!).unwrap!
   data = JSON.object({"name": JSON.from(args[0]), "position": JSON.from(args[1].to_i!)})
-  client = HTTP.client().unwrap!
-  response = HTTP.request(
-    client,
+  response = Exchange.call(
     "POST",
     "http://127.0.0.1:#{port}/api/boards/project/columns",
     JSON.encode(data).bytes,
@@ -363,7 +350,6 @@ def add_column(ctx: BDD.Context, args: List[String]) -> BDD.Context
     ],
   ).unwrap!
 
-  HTTP.close_client(client)
   stored = BDD.set(ctx, "status", JSON.from(response.status))
   BDD.set(stored, "body", JSON.from(HTTP.text(response.body, response.headers).unwrap!))
 end
@@ -523,10 +509,7 @@ def raw_request(
   end
 
   port = JSON.int(BDD.get(ctx, "port").unwrap!).unwrap!
-  client = HTTP.client().unwrap!
-  response = HTTP.request(client, method, "http://127.0.0.1:#{port}#{path}", body.bytes, fields).unwrap!
-
-  HTTP.close_client(client)
+  response = Exchange.call(method, "http://127.0.0.1:#{port}#{path}", body.bytes, fields).unwrap!
   stored = BDD.set(ctx, "status", JSON.from(response.status))
   BDD.set(stored, "body", JSON.from(HTTP.text(response.body, response.headers).unwrap!))
 end
@@ -568,9 +551,7 @@ end
 
 def claim_card(ctx: BDD.Context, args: List[String]) -> BDD.Context
   port = JSON.int(BDD.get(ctx, "port").unwrap!).unwrap!
-  client = HTTP.client().unwrap!
-  response = HTTP.request(
-    client,
+  response = Exchange.call(
     "POST",
     "http://127.0.0.1:#{port}/api/cards/#{args[1]}/claim",
     "{}".bytes,
@@ -581,7 +562,6 @@ def claim_card(ctx: BDD.Context, args: List[String]) -> BDD.Context
     ],
   ).unwrap!
 
-  HTTP.close_client(client)
   stored = BDD.set(ctx, "status", JSON.from(response.status))
   BDD.set(stored, "body", JSON.from(HTTP.text(response.body, response.headers).unwrap!))
 end
@@ -600,9 +580,7 @@ def race_claims(ctx: BDD.Context, args: List[String]) -> BDD.Context
 end
 
 def race_claim(url: String, agent: String) -> Result[RaceReply]
-  client = try HTTP.client()
-  response = HTTP.request(
-    client,
+  response = Exchange.call(
     "POST",
     url,
     "{}".bytes,
@@ -612,7 +590,6 @@ def race_claim(url: String, agent: String) -> Result[RaceReply]
     ],
   )
 
-  HTTP.close_client(client)
   reply = try response
   ok(RaceReply(status: reply.status, body: try HTTP.text(reply.body, reply.headers)))
 end
@@ -669,9 +646,7 @@ end
 
 def done_card(ctx: BDD.Context, args: List[String]) -> BDD.Context
   port = JSON.int(BDD.get(ctx, "port").unwrap!).unwrap!
-  client = HTTP.client().unwrap!
-  response = HTTP.request(
-    client,
+  response = Exchange.call(
     "POST",
     "http://127.0.0.1:#{port}/api/cards/#{args[1]}/done",
     "{}".bytes,
@@ -681,16 +656,13 @@ def done_card(ctx: BDD.Context, args: List[String]) -> BDD.Context
     ],
   ).unwrap!
 
-  HTTP.close_client(client)
   stored = BDD.set(ctx, "status", JSON.from(response.status))
   BDD.set(stored, "body", JSON.from(HTTP.text(response.body, response.headers).unwrap!))
 end
 
 def release_card(ctx: BDD.Context, args: List[String]) -> BDD.Context
   port = JSON.int(BDD.get(ctx, "port").unwrap!).unwrap!
-  client = HTTP.client().unwrap!
-  response = HTTP.request(
-    client,
+  response = Exchange.call(
     "POST",
     "http://127.0.0.1:#{port}/api/cards/#{args[1]}/release",
     "{}".bytes,
@@ -700,7 +672,6 @@ def release_card(ctx: BDD.Context, args: List[String]) -> BDD.Context
     ],
   ).unwrap!
 
-  HTTP.close_client(client)
   stored = BDD.set(ctx, "status", JSON.from(response.status))
   BDD.set(stored, "body", JSON.from(HTTP.text(response.body, response.headers).unwrap!))
 end

@@ -4,6 +4,7 @@
 
 import BDD from "std/bdd"
 import HTTP from "std/http"
+import Exchange from "exchange"
 
 KEY = "01234567890123456789012345678901"
 
@@ -70,9 +71,7 @@ def call(ctx: BDD.Context, agent: String, method: String, path: String, body: St
     HTTP.Header(name: "Content-Type", value: "application/json"),
   ]
 
-  client = HTTP.client().unwrap!
-  response = HTTP.request(client, method, "http://127.0.0.1:#{port_of(ctx)}#{path}", body.bytes, headers).unwrap!
-  HTTP.close_client(client)
+  response = Exchange.call(method, "http://127.0.0.1:#{port_of(ctx)}#{path}", body.bytes, headers).unwrap!
   response
 end
 

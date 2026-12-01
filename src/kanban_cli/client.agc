@@ -38,10 +38,29 @@ end
 private
 
 def request_once(client: Client, method: String, path: String, body: String) -> Result[HTTP.Response]
-  handle = try HTTP.client(HTTP.ClientOptions(timeout_ms: 5000))
-  result = HTTP.request(handle, method, "#{client.url}#{path}", body.bytes, headers(client, method, body))
-  HTTP.close_client(handle)
-  result
+  conn = try HTTP.start(client.url, HTTP.ClientOptions(timeout_ms: 5000, read_timeout_ms: 5000))
+  answered = whole(conn, method, path, body.bytes, headers(client, method, body))
+  HTTP.finish(conn)
+  answered
+end
+
+# One request on a connection of its own, read whole: `std/http` has no pool since Agentica 0.40.
+def whole(
+  conn: HTTP.Connection,
+  method: String,
+  path: String,
+  body: Bytes,
+  fields: List[HTTP.Header],
+) -> Result[HTTP.Response]
+  head = try HTTP.send_request(conn, method, path, body, fields)
+  pieces: List[Bytes] = []
+  piece = try HTTP.read_body(conn)
+  while not piece.empty?
+    pieces = pieces.push(piece)
+    piece = try HTTP.read_body(conn)
+  end
+
+  ok(HTTP.Response(status: head.status, headers: head.headers, body: Bytes.concat(pieces)))
 end
 
 def headers(client: Client, method: String, body: String) -> List[HTTP.Header]
