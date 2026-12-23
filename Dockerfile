@@ -17,8 +17,8 @@ FROM debian:13-slim AS build
 
 # Change the version and the sha256 together, taken from the release's
 # SHA256SUMS. The image is x86_64 only (the release archive of linux-x86_64).
-ARG AGENTICA_VERSION=0.47.1
-ARG AGENTICA_SHA256=3359e991f110ab34f878edec75b1245bf302d777e976c03e3f94662d6836d1b6
+ARG AGENTICA_VERSION=0.48.0
+ARG AGENTICA_SHA256=2f2cd903665dead334cf101bf9a4bbcec856b95682481f105b31737ec3b5c972
 
 RUN apt-get update \
  && apt-get install -y --no-install-recommends ca-certificates curl git gcc libc6-dev \
